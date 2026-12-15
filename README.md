@@ -43,3 +43,5 @@ The last target runs the compiled ZIP on disposable SQLite and FakeWallet, appro
 * Existing [TPoS](https://github.com/lnbits/tpos/blob/80e0290fc3939d936674ded918407c5feb056727/services_inventory.py) and [webshop](https://github.com/lnbits/webshop/blob/c42cf5c0529d457682be32b999f8f1a1ef9434ea/services.py) callers target Python Inventory and omit a stable operation ID. Their unchanged requests cannot operate this extension. The integration test checks the rejection and the updated JSON contract.
 
 Keep local until these gaps are resolved. After full verification and green main CI, tag the exact verified commit with the matching version. The tag workflow verifies the ZIP and publishes that artifact and SHA256SUMS. Check anonymous downloads against the verified artifact.
+
+See [third-party notices](THIRD_PARTY_LICENSE) for the LNbits bridge and WIT adaptations.

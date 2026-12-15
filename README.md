@@ -2,7 +2,13 @@
 
 Rust WASM migration of [LNbits Inventory](https://github.com/lnbits/inventory/tree/06c64bd062d68da010fee9196ea62e04ef196eed). The original MIT templates, gallery, styles and icon are adapted for the LNbits sandbox.
 
-**Development only.** Requires LNbits dev `e3a66e8035a8708cae1614312dadfe57cd26d21e`. Released 1.7.1 shares the numeric version and lacks the required transaction API. Fresh installs create a private schema. Existing Inventory data stays in Python.
+**Unreleased development version.** Use a fresh test installation of [LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). Released 1.7.1 shares the manifest version but lacks the required transaction API. Stock Manager has no registry release. It creates a private schema and leaves Python Inventory data untouched.
+
+## Missing features
+
+- **LNbits Assets uploads and thumbnails.** The sandbox blocks the original upload and thumbnail routes. The gallery can resize local PNG, JPEG or WebP files and store JPEG data with each item. The combined image field is limited to 350,000 bytes per item. Imported asset IDs and remote URLs survive export but have no preview.
+- **Existing merchant integrations.** [TPoS](https://github.com/lnbits/tpos/blob/80e0290fc3939d936674ded918407c5feb056727/services_inventory.py) and [Webshop](https://github.com/lnbits/webshop/blob/c42cf5c0529d457682be32b999f8f1a1ef9434ea/services.py) call Python Inventory and omit a stable order ID. Clients must use the [Stock Manager API](#integration) and send an `idempotency_key` for each adjustment. Tests confirmed that two concurrent requests for the same sale decrement stock once.
+- **Direct JSON download.** Choose **Settings → Export Items (JSON)**, confirm **Open New Tab** and use **Save As** in the authenticated tab. The saved JSON works with **Import Items**. Direct downloads through the bridge are limited to CSV.
 
 ![Owner inventory](docs/inventory.png)
 <img src="docs/manager.png" alt="Manager view" width="290">
@@ -34,14 +40,10 @@ make package PYTHON="$LNBITS_CORE_PATH/.venv/bin/python"
 make test-integration PYTHON="$LNBITS_CORE_PATH/.venv/bin/python"
 ```
 
-The last target runs the compiled ZIP on disposable SQLite and FakeWallet, approves permissions, cycles activation, checks account boundaries, manager revocation, contention, rollback, import and export, then exercises the Vue screens in Chromium. The fixtures use 1440 and 390 pixel viewports and both themes. See [checklist](CHECKLIST.md).
+The last target runs the compiled ZIP on disposable SQLite and FakeWallet, approves permissions, cycles activation, checks account boundaries, manager revocation, contention, rollback, import and export, then exercises the Vue screens in Chromium. The fixtures use 1440 and 390 pixel viewports and both themes. Dialogs stay within the extension frame. See the [verification checklist](CHECKLIST.md).
 
-## Outstanding differences
+## Release gate
 
-* The bridge rejects the original multipart asset upload and thumbnail paths. File photos use JPEG data in the record, up to 350,000 serialized image characters per item. Imported asset IDs and remote URLs round-trip as references. Their previews are unavailable. Network requests from the sandbox remain disabled.
-* JSON export returns structured data. Choose Settings, Export Items (JSON), confirm Open New Tab and use Save As. The authenticated response imports directly into Stockmanager. The bridge only supports direct downloads for CSV. The original full-page dialog fits inside the LNbits frame.
-* Existing [TPoS](https://github.com/lnbits/tpos/blob/80e0290fc3939d936674ded918407c5feb056727/services_inventory.py) and [webshop](https://github.com/lnbits/webshop/blob/c42cf5c0529d457682be32b999f8f1a1ef9434ea/services.py) callers target Python Inventory and omit a stable operation ID. Their unchanged requests cannot operate this extension. The integration test checks the rejection and the updated JSON contract.
-
-Keep local until these gaps are resolved. After full verification and green main CI, tag the exact verified commit with the matching version. The tag workflow verifies the ZIP and publishes that artifact and SHA256SUMS. Check anonymous downloads against the verified artifact.
+Resolve the missing features before release. After full verification and green main CI, tag the exact verified commit with the matching version. The tag workflow verifies the ZIP and publishes that artifact and SHA256SUMS. Check anonymous downloads against the verified artifact.
 
 See [third-party notices](THIRD_PARTY_LICENSE) for the LNbits bridge and WIT adaptations.

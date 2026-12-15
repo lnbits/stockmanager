@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "create_table",
+      "table": "inventories",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "inventory",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "op": "create_table",
+      "table": "managers",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "inventory",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "op": "create_table",
+      "table": "items",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "inventory",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "op": "create_table",
+      "table": "logs",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "inventory",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "op": "create_table",
+      "table": "receipts",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "inventory",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "tables": {
+    "inventories": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "inventory",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    },
+    "managers": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "inventory",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    },
+    "items": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "inventory",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    },
+    "logs": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "inventory",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    },
+    "receipts": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "inventory",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    }
+  }
+}

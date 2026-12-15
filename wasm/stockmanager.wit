@@ -1,0 +1,63 @@
+package lnbits:extension;
+
+interface host {
+  record transaction { tx-id: string }
+  record outcome { ok: bool }
+  storage-start-transaction: func() -> transaction;
+  storage-commit-transaction: func(request: transaction) -> outcome;
+  storage-rollback-transaction: func(request: transaction) -> outcome;
+  record storage-get-request { table: string, id: string, tx-id: option<string> }
+  record storage-get-response { data-json: option<string> }
+  record storage-set-request { table: string, data-json: string, tx-id: option<string> }
+  record storage-set-response { ok: bool }
+  record storage-delete-request { table: string, id: string, tx-id: option<string> }
+  record storage-delete-response { ok: bool }
+  record storage-paginated-request {
+    table: string, filters-json: string, search: string, search-fields: list<string>,
+    sort-by: string, descending: bool, limit: u32, offset: u32, tx-id: option<string>
+  }
+  record storage-paginated-response { rows-json: string, total: u64 }
+  record random-id-request { prefix: string }
+  record random-id-response { id: string }
+  record now-response { timestamp: u64 }
+  storage-get: func(request: storage-get-request) -> storage-get-response;
+  storage-set: func(request: storage-set-request) -> storage-set-response;
+  storage-delete: func(request: storage-delete-request) -> storage-delete-response;
+  storage-get-paginated: func(request: storage-paginated-request) -> storage-paginated-response;
+  random-id: func(request: random-id-request) -> random-id-response;
+  now: func() -> now-response;
+}
+
+interface utils-currencies {
+  record currencies-response { currencies: list<string> }
+  list-currencies: func() -> currencies-response;
+}
+world stockmanager {
+  import host;
+  import utils-currencies;
+  export currencies: func(input: string) -> string;
+  export inventories: func(input: string) -> string;
+  export new-inventory: func(input: string) -> string;
+  export edit-inventory: func(input: string) -> string;
+  export delete-inventory: func(input: string) -> string;
+  export items: func(input: string) -> string;
+  export catalog: func(input: string) -> string;
+  export quantities: func(input: string) -> string;
+  export export-items: func(input: string) -> string;
+  export import-items: func(input: string) -> string;
+  export add-item: func(input: string) -> string;
+  export edit-item: func(input: string) -> string;
+  export delete-item: func(input: string) -> string;
+  export managers: func(input: string) -> string;
+  export new-manager: func(input: string) -> string;
+  export edit-manager: func(input: string) -> string;
+  export delete-manager: func(input: string) -> string;
+  export get-manager: func(input: string) -> string;
+  export logs: func(input: string) -> string;
+  export session: func(input: string) -> string;
+  export managed-items: func(input: string) -> string;
+  export propose-item: func(input: string) -> string;
+  export revise-item: func(input: string) -> string;
+  export set-quantity: func(input: string) -> string;
+  export retract-item: func(input: string) -> string;
+}

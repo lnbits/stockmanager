@@ -1,0 +1,461 @@
+{
+  "id": "stockmanager",
+  "name": "Stock Manager",
+  "short_description": "Manage inventory, delegated stock adjustments and inventory history.",
+  "tile": "/ext-assets/stockmanager/assets/icon.png",
+  "version": "0.1.0",
+  "min_lnbits_version": "1.7.1",
+  "warning": "Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. Released 1.7.1 lacks atomic extension storage.",
+  "extension_type": "wasm",
+  "contributors": [
+    {
+      "name": "Tiago Vasconcelos",
+      "uri": "https://github.com/talvasconcelos",
+      "role": "Developer"
+    }
+  ],
+  "license": "MIT",
+  "wasm": {
+    "module": "wasm/stockmanager.wasm",
+    "wit": "wasm/stockmanager.wit",
+    "world": "stockmanager",
+    "exports": [
+      {
+        "name": "currencies",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "inventories",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "new-inventory",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "edit-inventory",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-inventory",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "items",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "catalog",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "quantities",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "export-items",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "import-items",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "add-item",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "edit-item",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-item",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "managers",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "new-manager",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "edit-manager",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-manager",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "get-manager",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "logs",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "session",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "managed-items",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "propose-item",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "revise-item",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "set-quantity",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "retract-item",
+        "visibility": "public",
+        "sync": true
+      }
+    ]
+  },
+  "ui_routes": [
+    {
+      "path": "/stockmanager",
+      "auth": "user",
+      "entrypoint": "ui/index.html"
+    },
+    {
+      "path": "/stockmanager/{id}/{key}",
+      "auth": "public",
+      "entrypoint": "ui/index.html",
+      "path_params": {
+        "id": "id",
+        "key": "key"
+      }
+    }
+  ],
+  "api_routes": [
+    {
+      "method": "GET",
+      "path": "/currencies",
+      "export": "currencies",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/inventories",
+      "export": "inventories",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/inventories",
+      "export": "new-inventory",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "PUT",
+      "path": "/inventories/{inventory_id}",
+      "export": "edit-inventory",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "inventory_id": "inventory_id"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/inventories/{inventory_id}",
+      "export": "delete-inventory",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "inventory_id": "inventory_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/items/{inventory_id}/paginated",
+      "export": "items",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "inventory_id": "inventory_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/public/{inventory_id}/items",
+      "export": "catalog",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "inventory_id": "inventory_id"
+      },
+      "ownerContext": {
+        "table": "inventories",
+        "idParam": "inventory_id"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/items/{inventory_id}/quantities",
+      "export": "quantities",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "inventory_id": "inventory_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/items/{inventory_id}/export",
+      "export": "export-items",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "inventory_id": "inventory_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/items/{inventory_id}/import",
+      "export": "import-items",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "inventory_id": "inventory_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/items",
+      "export": "add-item",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "PUT",
+      "path": "/items/{item_id}",
+      "export": "edit-item",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "item_id": "item_id"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/items/{item_id}",
+      "export": "delete-item",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "item_id": "item_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/managers/{inventory_id}",
+      "export": "managers",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "inventory_id": "inventory_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/managers/{inventory_id}",
+      "export": "new-manager",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "inventory_id": "inventory_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/managers/{manager_id}",
+      "export": "edit-manager",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "manager_id": "manager_id"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/managers/{manager_id}",
+      "export": "delete-manager",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "manager_id": "manager_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/manager/{manager_id}",
+      "export": "get-manager",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "manager_id": "manager_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/logs/{inventory_id}/paginated",
+      "export": "logs",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "inventory_id": "inventory_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/access/{manager_id}/{key}",
+      "export": "session",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "manager_id": "manager_id",
+        "key": "key"
+      },
+      "ownerContext": {
+        "table": "managers",
+        "idParam": "manager_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/access/{manager_id}/{key}/items",
+      "export": "managed-items",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "manager_id": "manager_id",
+        "key": "key"
+      },
+      "ownerContext": {
+        "table": "managers",
+        "idParam": "manager_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/access/{manager_id}/{key}/item",
+      "export": "propose-item",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "manager_id": "manager_id",
+        "key": "key"
+      },
+      "ownerContext": {
+        "table": "managers",
+        "idParam": "manager_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/access/{manager_id}/{key}/item/{item_id}",
+      "export": "revise-item",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "manager_id": "manager_id",
+        "key": "key",
+        "item_id": "item_id"
+      },
+      "ownerContext": {
+        "table": "managers",
+        "idParam": "manager_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/access/{manager_id}/{key}/item/{item_id}/quantity",
+      "export": "set-quantity",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "manager_id": "manager_id",
+        "key": "key",
+        "item_id": "item_id"
+      },
+      "ownerContext": {
+        "table": "managers",
+        "idParam": "manager_id"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/access/{manager_id}/{key}/item/{item_id}",
+      "export": "retract-item",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "manager_id": "manager_id",
+        "key": "key",
+        "item_id": "item_id"
+      },
+      "ownerContext": {
+        "table": "managers",
+        "idParam": "manager_id"
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "id": "ext.storage.read",
+      "description": "Read owner inventories and validate delegated manager access."
+    },
+    {
+      "id": "ext.storage.write",
+      "description": "Maintain inventory, stock history and revocable manager links."
+    },
+    {
+      "id": "ext.storage.transaction",
+      "description": "Atomically update stock, logs and idempotency receipts."
+    },
+    {
+      "id": "utils.basic",
+      "description": "List supported inventory currencies."
+    }
+  ]
+}

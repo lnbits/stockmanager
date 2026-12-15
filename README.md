@@ -39,7 +39,7 @@ The last target runs the compiled ZIP on disposable SQLite and FakeWallet, appro
 ## Outstanding differences
 
 * The bridge rejects the original multipart asset upload and thumbnail paths. File photos use JPEG data in the record, up to 350,000 serialized image characters per item. Imported asset IDs and remote URLs round-trip as references. Their previews are unavailable. Network requests from the sandbox remain disabled.
-* JSON export returns structured data. The UI copies JSON because the parent download action supports only CSV. The original full-page dialog fits inside the LNbits frame.
+* JSON export returns structured data. Choose Settings, Export Items (JSON), confirm Open New Tab and use Save As. The authenticated response imports directly into Stockmanager. The bridge only supports direct downloads for CSV. The original full-page dialog fits inside the LNbits frame.
 * Existing [TPoS](https://github.com/lnbits/tpos/blob/80e0290fc3939d936674ded918407c5feb056727/services_inventory.py) and [webshop](https://github.com/lnbits/webshop/blob/c42cf5c0529d457682be32b999f8f1a1ef9434ea/services.py) callers target Python Inventory and omit a stable operation ID. Their unchanged requests cannot operate this extension. The integration test checks the rejection and the updated JSON contract.
 
 Keep local until these gaps are resolved. After full verification and green main CI, tag the exact verified commit with the matching version. The tag workflow verifies the ZIP and publishes that artifact and SHA256SUMS. Check anonymous downloads against the verified artifact.

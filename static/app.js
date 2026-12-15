@@ -3363,13 +3363,12 @@ data() {
       }
       this.exportingItems = true
       try {
-        const {data} = await LNbits.api.request(
-          'GET',
-          `/items/${this.openInventory}/export`
-        )
-        const items = Array.isArray(data?.items) ? data.items : []
-        await Quasar.copyToClipboard(JSON.stringify(items,null,2))
-        this.$q.notify({type:'positive',message:'Items copied as JSON.'})
+        const path = '/api/v1/ext/stockmanager/items/' +
+          encodeURIComponent(this.openInventory) + '/export'
+        await bridge.request({
+          action: 'navigation.open_new_tab',
+          url: new URL(path, window.location.href).href
+        })
       } catch (error) {
 
         const message =

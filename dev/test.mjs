@@ -35,6 +35,7 @@ const manager=await call('/managers/'+inv.id,'POST',{inventory_id:inv.id,name:'B
 const managerPath='/access/'+manager.id+'/'+manager.key
 assert.equal((await call('/inventories','GET',undefined,visitor)).length,0)
 await denied('/items','POST',input,visitor)
+for(const who of [null,visitor])await denied('/items/'+inv.id+'/export','GET',undefined,who)
 await denied('/items/'+item.id,'DELETE',undefined,visitor)
 await denied('/access/'+manager.id+'/incorrect','GET',undefined,null)
 const publicItems=await call('/public/'+inv.id+'/items','GET',undefined,null)
@@ -66,6 +67,20 @@ try{
   await ui.getByText('Espresso',{exact:true}).first().waitFor()
   await ui.locator(dark?'body.body--dark':'body.body--light').waitFor()
   await page.screenshot({path:prefix+'.png'})
+  if(!legacy && width===1440 && !dark){
+    await ui.getByText('Settings',{exact:true}).first().click()
+    await ui.getByText('Export Items (JSON)',{exact:true}).click()
+    const opened=context.waitForEvent('page')
+    await page.getByRole('button',{name:'Open New Tab'}).click()
+    const tab=await opened
+    await tab.waitForLoadState()
+    assert.equal(tab.url(),base+endpoint+'/items/'+inv.id+'/export')
+    const exported=JSON.parse(await tab.locator('pre').innerText())
+    assert.deepEqual(exported,await call('/items/'+inv.id+'/export'))
+    await tab.close()
+    await ui.getByText('Items',{exact:true}).first().click()
+    console.log('Verified owner-only JSON in confirmed export tab')
+  }
   await ui.getByRole('button',{name:'Add Item'}).first().click()
   await ui.getByText('Create Item',{exact:true}).first().waitFor()
   await page.waitForTimeout(300)

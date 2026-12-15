@@ -1312,7 +1312,7 @@ data() {
         }
       }
     }
-  
+
  }
  const app=Vue.createApp(context.public?managerPage:ownerPage)
  app.use(Quasar,{plugins:{Notify:Quasar.Notify,Dialog:Quasar.Dialog}})

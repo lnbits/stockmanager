@@ -96,6 +96,11 @@ try{
 }finally{await browser.close()}
 const patch={ids:[item.id],quantities:[3],idempotency_key:'order-7',source:'webshop'}
 const endpointStock='/items/'+inv.id+'/quantities'
+// These Python integrations currently send repeated query parameters without
+// a receipt. A caller must bind the adjustment to one stable sale ID.
+for(const source of ['tpos','webshop']){
+ await denied(endpointStock+'?ids='+item.id+'&quantities=3&source='+source,'PATCH',undefined,owner)
+}
 const results=await Promise.all([call(endpointStock,'PATCH',patch),call(endpointStock,'PATCH',patch)])
 assert.equal(results[0][0].quantity_in_stock,17)
 assert.deepEqual(results[0],results[1])

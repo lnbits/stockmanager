@@ -1,0 +1,95 @@
+body {
+  background: transparent !important;
+}
+#stockmanager {
+  padding: 24px;
+}
+.lnbits__dialog-card {
+  overflow-wrap: anywhere;
+}
+canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+.body--light #stockmanager .q-card {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+@media (max-width: 599px) {
+  #stockmanager {
+    padding: 24px 16px;
+  }
+}
+
+.fixed-center {
+  top: calc(50% - 23px);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+}
+@media (max-width: 360px) {
+  .fixed-center {
+    padding: 22px;
+  }
+}
+
+
+  .text-section {
+    display: flex;
+    flex: 1;
+  }
+
+  .text-col {
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem;
+  }
+  .description {
+    flex: 1;
+  }
+  .wiggle-settings {
+    animation: wiggle 1.2s ease-in-out infinite;
+  }
+  .inventory-item-card .item-title {
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 600;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .inventory-item-card .item-description {
+    font-size: 0.9rem;
+  }
+  .inventory-item-card .text-section {
+    max-height: 150px;
+  }
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    15% {
+      transform: rotate(-10deg);
+    }
+    30% {
+      transform: rotate(12deg);
+    }
+    45% {
+      transform: rotate(-8deg);
+    }
+    60% {
+      transform: rotate(6deg);
+    }
+    75% {
+      transform: rotate(-4deg);
+    }
+  }
+
+[data-layout="owner-dialog"] { width: 500px }
+[data-layout="owner-form"] { max-width: 1024px }
+[data-layout="small-card"] { min-width: 260px }
+[data-layout="import-file"] { display: none }
+[data-layout="number-field"] { max-width: 160px }
+[data-layout="manager-dialog"] { width: 500px }
+[data-layout="manager-form"] { max-width: 1024px }
+[data-layout="thumbnail"] { width:80px;height:80px;object-fit:cover;border-radius:6px }
+[data-layout="photo-file"] { display:none }
+[data-layout="remove-image"] { margin:2px }

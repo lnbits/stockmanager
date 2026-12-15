@@ -1,0 +1,47 @@
+
+    <div>
+    <div class="float-right">
+    <q-btn
+    outline
+    color="secondary"
+    class="q-mb-sm q-mr-sm"
+    :disable="!canAdd"
+    label="Add URL"
+    @click="addFromUrl"
+    ></q-btn>
+    <q-btn
+    label="Add Photo"
+    color="secondary"
+    :disable="!canAdd"
+    @click="$refs.fileInput.click()"
+    class="q-mb-sm"
+    ></q-btn>
+        <div class="text-right text-caption" v-text="gallery.length + ' / ' + max">
+        </div>
+    </div>
+
+      <input
+        :key="inputKey"
+        ref="fileInput"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        data-layout="photo-file"
+        @change="onFileChange"
+      >
+
+      <div class="row q-gutter-xs q-mt-sm">
+        <div v-for="(p, i) in gallery" :key="i" class="relative-position">
+          <img
+            :src="p.preview?.startsWith('data:image/') ? p.preview : undefined"
+            data-layout="thumbnail"
+          >
+          <q-btn
+            round dense flat icon="close" size="xs"
+            class="absolute-top-right"
+            data-layout="remove-image"
+            @click="remove(i)"
+          />
+        </div>
+      </div>
+    </div>
+  

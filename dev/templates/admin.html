@@ -1,0 +1,949 @@
+
+<div>
+  <q-dialog
+  v-if="inventoryDialog"
+  v-model="inventoryDialog.show"
+  position="top"
+  @hide="closeInventoryDialog"
+>
+  <q-card class="q-pa-lg q-pt-xl" data-layout="owner-dialog">
+    <div class="q-gutter-md">
+      <q-input
+        filled
+        dense
+        v-model.trim="inventoryDialog.data.name"
+        label="Name *"
+      ></q-input>
+      <q-select
+        
+        filled
+        dense
+        emit-value
+        v-model="inventoryDialog.data.currency"
+        :options="currencyOptions"
+        label="Currency *"
+        :disable="inventory !== null"
+      ></q-select>
+      <q-select
+        filled
+        dense
+        multiple
+        use-input
+        use-chips
+        hide-dropdown-icon
+        new-value-mode="add-unique"
+        v-model="inventoryDialog.data.tags"
+        label="Allowed Tags"
+        hint="Inventory tags for grouping or service scoping (e.g., soap, candles, webshop-only, pos-only)"
+      ></q-select>
+      <q-select
+        filled
+        dense
+        multiple
+        use-input
+        use-chips
+        hide-dropdown-icon
+        new-value-mode="add-unique"
+        v-model="inventoryDialog.data.omit_tags"
+        label="Omit Tags"
+        hint="Tags used to exclude products (e.g., not_for_pos, not_for_webshop)"
+      ></q-select>
+      <q-input
+        filled
+        dense
+        type="number"
+        v-model.number="inventoryDialog.data.global_discount_percentage"
+        label="Global Discount Percentage (0-100 %)"
+        step="0.01"
+        min="0"
+        max="100"
+      >
+        <q-tooltip>
+          <span
+            v-text="'Apply a global discount to all items in this inventory. Enter a value between 0 and 100. Leave empty or set to 0 for no discount.'"
+          ></span>
+        </q-tooltip>
+      </q-input>
+      <q-input
+        filled
+        dense
+        type="number"
+        v-model.number="inventoryDialog.data.default_tax_rate"
+        label="Default Tax Rate (0-100 %)"
+        step="0.01"
+        min="0"
+        max="100"
+        hint="Apply a default tax rate to all items in this inventory."
+      >
+        <q-tooltip>
+          <span
+            v-text="'Apply a default tax rate to all items in this inventory. Enter a value between 0 and 100. Leave empty or set to 0 for no tax.'"
+          ></span>
+        </q-tooltip>
+      </q-input>
+      <q-toggle
+        v-model="inventoryDialog.data.is_tax_inclusive"
+        label="Tax Inclusive (Applies to all products)"
+      >
+        <q-tooltip>
+          <span v-text="'Whether the prices include tax or not.'"></span>
+        </q-tooltip>
+      </q-toggle>
+      <q-card-section v-if="inventoryDialog.data.id" class="q-px-none">
+        <q-expansion-item
+          expand-separator
+          label="Delete Inventory"
+          header-class="text-negative"
+        >
+          <q-card>
+            <q-card-section>
+              <div class="text-subtitle2 q-mt-sm">
+                Deleting this inventory will remove all its items and cannot be
+                undone. Please proceed with caution.
+              </div>
+            </q-card-section>
+            <q-card-actions align="center">
+              <q-btn
+                unelevated
+                color="negative"
+                label="Delete Inventory"
+                @click="deleteInventory(inventoryDialog.data.id)"
+              ></q-btn>
+            </q-card-actions>
+          </q-card>
+        </q-expansion-item>
+      </q-card-section>
+      <q-card-actions class="q-mt-lg" align="between">
+        <q-btn v-close-popup flat color="grey">Cancel</q-btn>
+        <q-btn
+          v-if="inventoryDialog.data.id"
+          unelevated
+          color="primary"
+          type="button" @click="submitInventoryData"
+          :disable="createOrUpdateDisabled()"
+          >Update Inventory</q-btn
+        >
+        <q-btn
+          v-else
+          unelevated
+          color="primary"
+          :disable="createOrUpdateDisabled()"
+          type="button" @click="submitInventoryData"
+          >Create Inventory</q-btn
+        >
+      </q-card-actions>
+    </div>
+  </q-card>
+</q-dialog>
+
+<!-- TODO: Make the whole dialog a component -->
+<q-dialog
+  v-if="itemDialog"
+  v-model="itemDialog.show"
+  persistent
+  maximized
+  transition-show="slide-up"
+  transition-hide="slide-down"
+  @hide="closeItemDialog"
+>
+  <q-card class="">
+    <q-bar class="q-mb-md">
+      <span v-text="itemDialog.data.id ? 'Edit Item' : 'Create Item'"></span>
+      <q-space></q-space>
+      <q-btn dense flat icon="close" v-close-popup>
+        <q-tooltip class="bg-white text-primary">Close</q-tooltip>
+      </q-btn>
+    </q-bar>
+    <div
+      class="q-pa-md q-col-gutter-md"
+      :class="{'q-mx-auto': $q.screen.gt.sm}"
+      data-layout="owner-form"
+    >
+      <separator-text text="Identify"></separator-text>
+      <div class="row q-col-gutter-md">
+        <div class="col-12 col-sm-6">
+          <q-input
+            filled
+            dense
+            v-model.trim="itemDialog.data.name"
+            label="Name *"
+            placeholder="Item Name"
+          ></q-input>
+          <q-input
+            filled
+            dense
+            v-model.trim="itemDialog.data.description"
+            label="Description"
+            class="q-mt-xs"
+            autogrow
+            placeholder="Detailed description of the item"
+          ></q-input>
+        </div>
+        <div class="col-12 col-sm-6">
+          <div class="col-12 col-md-6">
+            <photo-gallery-form
+              v-model="itemDialog.gallery"
+              :max="5"
+              label="Item Photos (Optional)"
+              hint="Upload images to the item."
+            ></photo-gallery-form>
+          </div>
+        </div>
+      </div>
+      <separator-text text="Pricing"></separator-text>
+      <div class="row q-col-gutter-md">
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-input
+            filled
+            dense
+            v-model.number="itemDialog.data.price"
+            :min="0"
+            :type="'number'"
+            :step="allowCurrencyDecimals ? '0.01' : '1'"
+            :placeholder="checkIsSat(itemDialog.currency) ? '0' : '0.00'"
+            :label="`Price (${itemDialog.currency}) *`"
+            hint="How much you want to sell this item for."
+            input-class="text-right"
+          ></q-input>
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-input
+            filled
+            dense
+            v-model.number="itemDialog.data.unit_cost"
+            :min="0"
+            :type="'number'"
+            :step="allowCurrencyDecimals ? '0.01' : '1'"
+            :placeholder="checkIsSat(itemDialog.currency) ? '0' : '0.00'"
+            :label="`Unit Cost (${itemDialog.currency}) *`"
+            hint="Your cost per unit"
+            input-class="text-right"
+          ></q-input>
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-input
+            filled
+            dense
+            v-model.number="itemDialog.data.discount"
+            label="Discount (0-100 %)"
+            step="0.01"
+            min="0"
+            max="100"
+            hint="Overrides the inventory's default discount."
+          ></q-input>
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-input
+            filled
+            dense
+            v-model.number="itemDialog.data.tax_rate"
+            label="Tax Rate (0-100 %)"
+            step="0.01"
+            min="0"
+            max="100"
+            hint="Overrides the inventory's default tax rate."
+          ></q-input>
+        </div>
+      </div>
+      <separator-text text="Inventory"></separator-text>
+      <div class="row q-col-gutter-md">
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-input
+            filled
+            dense
+            v-model.trim="itemDialog.data.sku"
+            label="SKU"
+            placeholder="Stock Keeping Unit"
+          ></q-input>
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-input
+            filled
+            dense
+            v-model.number="itemDialog.data.quantity_in_stock"
+            min="0"
+            type="number"
+            label="Stock Quantity"
+            placeholder="How many items you have in stock."
+          ></q-input>
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-input
+            filled
+            dense
+            v-model.number="itemDialog.data.reorder_threshold"
+            type="number"
+            min="0"
+            label="Reorder Threshold"
+            hint="The minimum stock level before reordering."
+          ></q-input>
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-input
+            filled
+            dense
+            v-model.number="itemDialog.data.weight_grams"
+            type="number"
+            min="0"
+            label="Weight (g)"
+            hint="Optional weight in grams."
+          ></q-input>
+        </div>
+      </div>
+      <div class="row q-col-gutter-md">
+        <div class="col-12 col-sm-4">
+          <q-input
+            filled
+            dense
+            v-model.trim="itemDialog.data.external_id"
+            label="External ID"
+            hint="External reference"
+          ></q-input>
+        </div>
+        <div class="col-12 col-sm-4">
+          <q-select
+            filled
+            dense
+            multiple
+            use-chips
+            color="primary"
+            :options="inventory.tags"
+            v-model="itemDialog.data.tags"
+            label="Tags"
+            hint="Select tags for this item"
+          >
+          </q-select>
+        </div>
+        <div class="col-12 col-sm-4">
+          <q-select
+            filled
+            dense
+            multiple
+            use-chips
+            color="negative"
+            :options="inventory.omit_tags || []"
+            v-model="itemDialog.data.omit_tags"
+            label="Omit Tags"
+            hint="Select exclusion tags for this item"
+          >
+          </q-select>
+        </div>
+      </div>
+      <q-input
+        type="textarea"
+        filled
+        dense
+        v-model.trim="itemDialog.data.internal_note"
+        label="Notes"
+      ></q-input>
+      <q-toggle
+        v-if="itemDialog.data.id"
+        v-model="itemDialog.data.is_active"
+        label="Is Active"
+      ></q-toggle>
+
+      <q-card-actions class="q-mt-lg" align="between">
+        <q-btn v-close-popup flat color="grey">Cancel</q-btn>
+        <q-btn
+          unelevated
+          color="primary"
+          type="button" @click="submitItemData"
+          :label="itemDialog.data.id ? 'Update Item' : 'Create Item'"
+          :disable="!itemDialog.data.name || !itemDialog.data.price"
+        >
+        </q-btn>
+      </q-card-actions>
+    </div>
+  </q-card>
+</q-dialog>
+
+<q-dialog
+  v-if="managerDialog"
+  v-model="managerDialog.show"
+  position="top"
+  @hide="closeManagerDialog"
+>
+  <q-card class="q-pa-lg q-pt-xl" data-layout="owner-dialog">
+    <div class="q-gutter-md">
+      <q-input
+        filled
+        dense
+        v-model.trim="managerDialog.data.name"
+        label="Manager Name *"
+        hint="Manager identifier for your reference"
+      ></q-input>
+      <q-input
+        filled
+        dense
+        v-model.trim="managerDialog.data.email"
+        label="Manager Email (Optional)"
+      ></q-input>
+      <q-card-actions class="q-mt-lg" align="between">
+        <q-btn v-close-popup flat color="grey">Cancel</q-btn>
+        <q-btn
+          v-if="managerDialog.data.id"
+          unelevated
+          color="primary"
+          type="button" @click="submitManagerData"
+          :disable="!managerDialog.data.name"
+          >Update Manager</q-btn
+        >
+        <q-btn
+          v-else
+          unelevated
+          color="primary"
+          :disable="!managerDialog.data.name"
+          type="button" @click="submitManagerData"
+          >Create Manager</q-btn
+        >
+      </q-card-actions>
+    </div>
+  </q-card>
+</q-dialog>
+
+  <div class="justify-center">
+    <q-separator class="q-my-md"></q-separator>
+    <!-- <h5 class="q-mb-lg"><span v-text="inventory.name"></span></h5> -->
+    <q-toolbar class="q-pb-lg q-px-none">
+      <q-btn-toggle
+        v-model="tab"
+        flat
+        stretch
+        toggle-color="primary"
+        :options="tabOptions"
+      ></q-btn-toggle>
+      <q-space></q-space>
+      <q-btn
+        flat
+        color="grey-6"
+        icon="settings"
+        :class="{'wiggle-settings': !inventory}"
+        @click="showInventoryDialog(inventory && inventory.id)"
+      ></q-btn>
+    </q-toolbar>
+    <section v-if="tab === 'items'">
+      <q-toolbar class="q-mb-md q-px-none">
+        <q-btn
+          color="primary"
+          label="Add Item"
+          :disable="!inventory"
+          @click="showItemDialog()"
+        ></q-btn>
+        <q-btn flat color="grey-6" class="q-ml-md">
+          <q-icon
+            :name="itemGrid ? 'view_list' : 'grid_view'"
+            @click="toggleItemView"
+          ></q-icon>
+          <q-tooltip>
+            <span
+              v-text="itemGrid ? 'Switch to List View' : 'Switch to Grid View'"
+            ></span>
+          </q-tooltip>
+        </q-btn>
+        <q-space></q-space>
+        <q-input
+          standout
+          dense
+          debounce="300"
+          color="primary"
+          v-model="itemsTable.search"
+          @keyup.enter="getItemsPaginated"
+        >
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+      </q-toolbar>
+      <div
+        v-if="inventoryLoaded && !items.length && !loadingItems"
+        class="flex flex-center q-py-xl"
+      >
+        <q-card class="q-my-xl q-pa-lg">
+          <q-card-section class="text-center">
+            <div
+              class="text-h6"
+              v-text="inventory ? 'No items yet...' : 'Before you can add items please complete the inventory settings.'"
+            ></div>
+            <div class="text-subtitle2" v-if="inventory">
+              You haven't created any items yet. Click the button below to get
+              started.
+            </div>
+          </q-card-section>
+          <q-card-actions align="center">
+            <q-btn
+              color="primary"
+              label="Add Item"
+              :disable="!inventory"
+              @click="showItemDialog()"
+            >
+            </q-btn>
+          </q-card-actions>
+        </q-card>
+      </div>
+      <template v-if="itemGrid">
+        <div class="q-pb-xl">
+          <div class="row q-col-gutter-md">
+            <div
+              class="col-12 col-sm-6 col-md-4 col-lg-2 items-stretch"
+              v-for="item in items"
+              :key="item.id"
+            >
+              <item-card
+                :item="item"
+                :currency="inventory ? inventory.currency : openInventoryCurrency"
+                @edit="showItemDialog(item.id)"
+                @delete="deleteItem(item.id)"
+              ></item-card>
+            </div>
+          </div>
+        </div>
+        <q-card-actions
+          class="bg-transparent absolute-bottom"
+          align="center"
+          v-if="items.length"
+        >
+          <q-pagination
+            v-model="itemsTable.pagination.page"
+            :min="1"
+            :max="Math.ceil(itemsTable.pagination.rowsNumber / itemsTable.pagination.rowsPerPage)"
+            :input="true"
+            input-class="text-accent"
+            @update:model-value="itemsTabPagination"
+            boundary-links
+          >
+          </q-pagination>
+        </q-card-actions>
+      </template>
+      <template v-else>
+        <q-card v-if="items.length" class="q-pa-lg">
+          <q-table
+            flat
+            bordered
+            title="Items"
+            :rows="items"
+            :columns="itemsTable.columns"
+            row-key="id"
+            v-model:pagination="itemsTable.pagination"
+            @request="getItemsPaginated"
+            :loading="loadingItems"
+            no-data-label="No items yet..."
+            no-results-label="No results found"
+          >
+            <template v-slot:header="props">
+              <q-tr :props="props">
+                <q-th auto-width></q-th>
+                <q-th v-for="col in props.cols" :key="col.name" :props="props"
+                  ><span v-text="col.label"></span
+                ></q-th>
+              </q-tr>
+            </template>
+            <template v-slot:body-cell-tags="props">
+              <q-td :props="props">
+                <template v-if="props.row.tags && props.row.tags.length">
+                  <q-chip
+                    v-for="tag in props.row.tags"
+                    :key="tag"
+                    dense
+                    color="primary"
+                    text-color="white"
+                    class="q-mr-xs q-mb-xs"
+                  >
+                    {{ tag }}
+                  </q-chip>
+                </template>
+                <span v-else>-</span>
+              </q-td>
+            </template>
+            <template v-slot:body-cell-omit_tags="props">
+              <q-td :props="props">
+                <template
+                  v-if="props.row.omit_tags && props.row.omit_tags.length"
+                >
+                  <q-chip
+                    v-for="tag in props.row.omit_tags"
+                    :key="tag"
+                    dense
+                    color="negative"
+                    text-color="white"
+                    class="q-mr-xs q-mb-xs bg-negative text-white"
+                  >
+                    {{ tag }}
+                  </q-chip>
+                </template>
+                <span v-else>-</span>
+              </q-td>
+            </template>
+            <template v-slot:body="props">
+              <q-tr :props="props">
+                <q-td auto-width class="q-gutter-x-sm">
+                  <q-btn
+                    flat
+                    unlevated
+                    size="sm"
+                    padding="md"
+                    color="grey-6"
+                    dense
+                    @click="deleteItem(props.row.id)"
+                    icon="delete"
+                  ></q-btn>
+                  <q-btn
+                    flat
+                    unlevated
+                    size="sm"
+                    padding="md"
+                    color="grey-6"
+                    dense
+                    @click="showItemDialog(props.row.id)"
+                    icon="edit"
+                  ></q-btn>
+                </q-td>
+                <q-td v-for="col in props.cols" :key="col.name" :props="props">
+                  <template
+                    v-if="
+                      col.name === 'tags' &&
+                      (Array.isArray(props.row.tags)
+                        ? props.row.tags.length
+                        : !!(props.row.tags || '').length)
+                    "
+                  >
+                    <q-chip
+                      v-for="tag in (Array.isArray(props.row.tags) ? props.row.tags : (props.row.tags || '').split(','))"
+                      :key="tag"
+                      dense
+                      color="primary"
+                      text-color="white"
+                      class="q-mr-xs q-mb-xs"
+                    >
+                      <span v-text="tag"></span>
+                    </q-chip>
+                  </template>
+                  <template
+                    v-else-if="
+                      col.name === 'omit_tags' &&
+                      (Array.isArray(props.row.omit_tags)
+                        ? props.row.omit_tags.length
+                        : !!(props.row.omit_tags || '').length)
+                    "
+                  >
+                    <q-chip
+                      v-for="tag in (Array.isArray(props.row.omit_tags) ? props.row.omit_tags : (props.row.omit_tags || '').split(','))"
+                      :key="tag"
+                      dense
+                      color="negative"
+                      text-color="white"
+                      class="q-mr-xs q-mb-xs bg-negative text-white"
+                    >
+                      <span v-text="tag"></span>
+                    </q-chip>
+                  </template>
+                  <template v-else>
+                    <span v-text="col.value"></span>
+                  </template>
+                </q-td>
+              </q-tr>
+            </template>
+          </q-table>
+        </q-card>
+      </template>
+    </section>
+    <section v-if="tab === 'managers'">
+      <q-toolbar class="q-mb-md q-px-none">
+        <q-btn
+          color="primary"
+          label="Add Manager"
+          @click="managerDialog.show = true"
+        ></q-btn>
+      </q-toolbar>
+      <div class="row">
+        <q-list bordered class="col-12 rounded-borders">
+          <q-expansion-item
+            v-for="manager in managers"
+            :key="manager.id"
+            expand-separator
+            icon="perm_identity"
+            :label="manager.name"
+            :caption="manager.email"
+            @show="getManagerItems(manager.id)"
+          >
+            <q-card>
+              <q-card-section>
+                <div class="q-pa-md">
+                  <div class="row items-center q-gutter-md">
+                    <q-btn
+                      color="primary"
+                      label="Dashboard"
+                      @click="openManager(manager)"
+                    ></q-btn>
+                    <q-select
+                      dense
+                      filled
+                      multiple
+                      use-chips
+                      :options="inventory?.tags || []"
+                      v-model="manager.selectedTags"
+                      label="Allowed tags"
+                      emit-value
+                      @update:model-value="updateManagerTags(manager, $event)"
+                      :loading="managerTagLoading[manager.id] || false"
+                      :disable="!inventory?.tags?.length"
+                      data-layout="small-card"
+                    >
+                      <template v-slot:prepend>
+                        <q-icon name="sell" />
+                      </template>
+                      <template v-slot:hint>
+                        Select which tags this manager can access
+                      </template>
+                    </q-select>
+                    <q-space></q-space>
+                    <div class="row items-center q-gutter-xs">
+                      <q-btn
+                        flat
+                        color="grey-6"
+                        size="sm"
+                        padding="md"
+                        icon="edit"
+                        @click="showManagerDialog(manager.id)"
+                      >
+                        <q-tooltip class="bg-white text-primary"
+                          >Edit</q-tooltip
+                        >
+                      </q-btn>
+                      <q-btn
+                        flat
+                        color="grey-6"
+                        size="sm"
+                        padding="md"
+                        icon="delete"
+                        @click="deleteManager(manager.id)"
+                      >
+                        <q-tooltip class="bg-white text-primary"
+                          >Delete</q-tooltip
+                        >
+                      </q-btn>
+                    </div>
+                  </div>
+                </div>
+              </q-card-section>
+              <q-card-section>
+                <q-table
+                  flat
+                  bordered
+                  title="Items"
+                  :rows="items"
+                  :columns="itemsTable.columns"
+                  row-key="id"
+                  v-model:pagination="itemsTable.pagination"
+                  @request="getManagerItems(manager.id)"
+                  :loading="loadingItems"
+                  no-data-label="No items submitted by this manager"
+                  no-results-label="No results found"
+                >
+                  <template v-slot:top>
+                    <q-space></q-space>
+                    <q-input
+                      standout
+                      dense
+                      debounce="300"
+                      color="primary"
+                      v-model="itemsTable.search"
+                    >
+                      <template v-slot:append>
+                        <q-icon name="search" />
+                      </template>
+                    </q-input>
+                  </template>
+                  <template v-slot:header="props">
+                    <q-tr :props="props">
+                      <q-th auto-width></q-th>
+                      <q-th auto-width></q-th>
+                      <q-th
+                        v-for="col in props.cols"
+                        :key="col.name"
+                        :props="props"
+                        v-text="col.label"
+                      ></q-th>
+                    </q-tr>
+                  </template>
+                  <template v-slot:body-cell-tags="props">
+                    <q-td :props="props">
+                      <template v-if="props.row.tags && props.row.tags.length">
+                        <q-chip
+                          v-for="tag in props.row.tags"
+                          :key="tag"
+                          dense
+                          color="primary"
+                          text-color="white"
+                          class="q-mr-xs q-mb-xs"
+                        >
+                          {{ tag }}
+                        </q-chip>
+                      </template>
+                      <span v-else>-</span>
+                    </q-td>
+                  </template>
+                  <template v-slot:body="props">
+                    <q-tr :props="props">
+                      <q-td auto-width>
+                        <q-btn
+                          unlevated
+                          size="sm"
+                          color="pink"
+                          dense
+                          @click="deleteItem(props.row.id)"
+                          icon="delete"
+                        ></q-btn>
+                      </q-td>
+                      <q-td auto-width>
+                        <q-btn
+                          unlevated
+                          size="sm"
+                          color="accent"
+                          dense
+                          @click="showItemDialog(props.row.id)"
+                          icon="edit"
+                        ></q-btn>
+                      </q-td>
+                      <q-td
+                        v-for="col in props.cols"
+                        :key="col.name"
+                        :props="props"
+                      >
+                        <template
+                          v-if="
+                            col.name === 'tags' &&
+                            (Array.isArray(props.row.tags)
+                              ? props.row.tags.length
+                              : !!(props.row.tags || '').length)
+                          "
+                        >
+                          <q-chip
+                            v-for="tag in (Array.isArray(props.row.tags) ? props.row.tags : (props.row.tags || '').split(','))"
+                            :key="tag"
+                            dense
+                            color="primary"
+                            text-color="white"
+                            class="q-mr-xs q-mb-xs"
+                          >
+                            <span v-text="tag"></span>
+                          </q-chip>
+                        </template>
+                        <template v-else>
+                          <span v-text="col.value"></span>
+                        </template>
+                      </q-td>
+                    </q-tr>
+                  </template>
+                </q-table>
+              </q-card-section>
+            </q-card>
+          </q-expansion-item>
+        </q-list>
+      </div>
+    </section>
+    <section v-if="tab === 'orders'">
+      <q-toolbar class="q-mb-md q-px-none">
+        <q-btn
+          color="primary"
+          label="Refresh Stock Logs"
+          @click="() => getStockLogsPaginated()"
+        ></q-btn>
+      </q-toolbar>
+      <q-card v-if="logs.length" class="q-pa-lg">
+        <q-table
+          flat
+          bordered
+          title="Stock Update Log"
+          :rows="logs"
+          :columns="stockLogsTable.columns"
+          row-key="id"
+          v-model:pagination="stockLogsTable.pagination"
+          @request="getStockLogsPaginated"
+          :loading="loadingStockLogs"
+          no-data-label="No stock logs yet..."
+          no-results-label="No results found"
+        >
+          <template v-slot:body-cell-item_id="props">
+            <q-td :props="props">
+              <a
+                href="#"
+                @click.prevent="showItemDialog(props.row.item_id)"
+                class="text-primary"
+              >
+                <span v-text="props.row.item_id"></span>
+              </a>
+            </q-td>
+          </template>
+        </q-table>
+      </q-card>
+    </section>
+    <section v-if="tab === 'settings'">
+      <q-card class="q-pa-lg">
+        <q-card-section class="row items-center">
+          <div class="col">
+            <div class="text-h6">
+              <span v-if="inventory" v-text="inventory.name"></span>
+              <span v-else>Inventory Settings</span>
+            </div>
+            <div class="text-subtitle2">
+              <span v-if="inventory">
+                ID:
+                <span class="text-weight-bold" v-text="inventory.id"></span>
+              </span>
+              <br v-if="inventory" />
+              <span v-if="inventory">
+                Currency:
+                <span
+                  class="text-weight-bold"
+                  v-text="inventory.currency"
+                ></span>
+              </span>
+              <span v-else>Create your inventory to enable items.</span>
+            </div>
+          </div>
+          <div class="col-auto">
+            <q-btn
+              color="primary"
+              :label="inventory ? 'Edit Inventory' : 'Create Inventory'"
+              @click="showInventoryDialog(inventory?.id)"
+            ></q-btn>
+          </div>
+        </q-card-section>
+      </q-card>
+      <q-card class="q-pa-lg q-mt-md">
+        <q-card-section class="row items-center">
+          <div class="col">
+            <div class="text-h6">Import / Export Items</div>
+            <div class="text-subtitle2">
+              Export your items as JSON or import them into this inventory.
+            </div>
+          </div>
+          <div class="col-auto q-gutter-sm">
+            <q-btn
+              outline
+              color="primary"
+              label="Export Items (JSON)"
+              :disable="!inventory"
+              :loading="exportingItems"
+              @click="exportItems"
+            ></q-btn>
+            <q-btn
+              color="primary"
+              label="Import Items"
+              :disable="!inventory"
+              :loading="importingItems"
+              @click="triggerImportItems"
+            ></q-btn>
+            <input
+              ref="importItemsInput"
+              type="file"
+              accept="application/json"
+              data-layout="import-file"
+              @change="handleImportFile"
+            />
+          </div>
+        </q-card-section>
+      </q-card>
+    </section>
+  </div>
+</div>

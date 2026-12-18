@@ -3,6 +3,7 @@ CARGO ?= cargo
 PYTHON ?= python3
 ID = stockmanager
 check:
+	node --test dev/assets.test.cjs
 	$(CARGO) fmt --check
 	$(CARGO) clippy --locked --all-targets -- -D warnings
 	$(CARGO) clippy --locked --target wasm32-wasip2 --lib -- -D warnings

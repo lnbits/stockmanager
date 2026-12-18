@@ -150,7 +150,7 @@
     <q-bar class="q-mb-md">
       <span v-text="itemDialog.data.id ? 'Edit Item' : 'Create Item'"></span>
       <q-space></q-space>
-      <q-btn dense flat icon="close" v-close-popup>
+      <q-btn dense flat icon="close" v-close-popup :disable="itemDialog.saving">
         <q-tooltip class="bg-white text-primary">Close</q-tooltip>
       </q-btn>
     </q-bar>
@@ -182,11 +182,18 @@
         <div class="col-12 col-sm-6">
           <div class="col-12 col-md-6">
             <photo-gallery-form
+              :inert="itemDialog.saving || undefined"
               v-model="itemDialog.gallery"
               :max="5"
               label="Item Photos (Optional)"
               hint="Upload images to the item."
             ></photo-gallery-form>
+            <q-checkbox
+              v-model="itemDialog.publish"
+              :disable="itemDialog.saving"
+              label="Make new uploads public in LNbits Assets"
+            ></q-checkbox>
+            <div class="text-caption">Private photos are visible only to you. Anyone with a public photo link can view it.</div>
           </div>
         </div>
       </div>
@@ -343,11 +350,11 @@
       ></q-toggle>
 
       <q-card-actions class="q-mt-lg" align="between">
-        <q-btn v-close-popup flat color="grey">Cancel</q-btn>
+        <q-btn v-close-popup :disable="itemDialog.saving" flat color="grey">Cancel</q-btn>
         <q-btn
           unelevated
           color="primary"
-          type="button" @click="submitItemData"
+          type="button" @click="submitItemData" :loading="itemDialog.saving"
           :label="itemDialog.data.id ? 'Update Item' : 'Create Item'"
           :disable="!itemDialog.data.name || !itemDialog.data.price"
         >

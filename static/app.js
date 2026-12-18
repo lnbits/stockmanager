@@ -84,6 +84,7 @@ return function render(_ctx, _cache) {
   const _component_q_bar = _resolveComponent("q-bar")
   const _component_separator_text = _resolveComponent("separator-text")
   const _component_photo_gallery_form = _resolveComponent("photo-gallery-form")
+  const _component_q_checkbox = _resolveComponent("q-checkbox")
   const _component_q_separator = _resolveComponent("q-separator")
   const _component_q_btn_toggle = _resolveComponent("q-btn-toggle")
   const _component_q_toolbar = _resolveComponent("q-toolbar")
@@ -337,7 +338,8 @@ return function render(_ctx, _cache) {
                     _withDirectives((_openBlock(), _createBlock(_component_q_btn, {
                       dense: "",
                       flat: "",
-                      icon: "close"
+                      icon: "close",
+                      disable: _ctx.itemDialog.saving
                     }, {
                       default: _withCtx(() => [
                         _createVNode(_component_q_tooltip, { class: "bg-white text-primary" }, {
@@ -348,7 +350,7 @@ return function render(_ctx, _cache) {
                         })
                       ]),
                       _: 1 /* STABLE */
-                    })), [
+                    }, 8 /* PROPS */, ["disable"])), [
                       [_directive_close_popup]
                     ])
                   ]),
@@ -385,12 +387,20 @@ return function render(_ctx, _cache) {
                     _createElementVNode("div", _hoisted_5, [
                       _createElementVNode("div", _hoisted_6, [
                         _createVNode(_component_photo_gallery_form, {
+                          inert: _ctx.itemDialog.saving || undefined,
                           modelValue: _ctx.itemDialog.gallery,
                           "onUpdate:modelValue": $event => ((_ctx.itemDialog.gallery) = $event),
                           max: 5,
                           label: "Item Photos (Optional)",
                           hint: "Upload images to the item."
-                        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"])
+                        }, null, 8 /* PROPS */, ["inert", "modelValue", "onUpdate:modelValue"]),
+                        _createVNode(_component_q_checkbox, {
+                          modelValue: _ctx.itemDialog.publish,
+                          "onUpdate:modelValue": $event => ((_ctx.itemDialog.publish) = $event),
+                          disable: _ctx.itemDialog.saving,
+                          label: "Make new uploads public in LNbits Assets"
+                        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "disable"]),
+                        _cache[8] || (_cache[8] = _createElementVNode("div", { class: "text-caption" }, "Private photos are visible only to you. Anyone with a public photo link can view it.", -1 /* CACHED */))
                       ])
                     ])
                   ]),
@@ -574,14 +584,15 @@ return function render(_ctx, _cache) {
                   }, {
                     default: _withCtx(() => [
                       _withDirectives((_openBlock(), _createBlock(_component_q_btn, {
+                        disable: _ctx.itemDialog.saving,
                         flat: "",
                         color: "grey"
                       }, {
-                        default: _withCtx(() => [...(_cache[8] || (_cache[8] = [
+                        default: _withCtx(() => [...(_cache[9] || (_cache[9] = [
                           _createTextVNode("Cancel", -1 /* CACHED */)
                         ]))]),
                         _: 1 /* STABLE */
-                      })), [
+                      }, 8 /* PROPS */, ["disable"])), [
                         [_directive_close_popup]
                       ]),
                       _createVNode(_component_q_btn, {
@@ -589,9 +600,10 @@ return function render(_ctx, _cache) {
                         color: "primary",
                         type: "button",
                         onClick: _ctx.submitItemData,
+                        loading: _ctx.itemDialog.saving,
                         label: _ctx.itemDialog.data.id ? 'Update Item' : 'Create Item',
                         disable: !_ctx.itemDialog.data.name || !_ctx.itemDialog.data.price
-                      }, null, 8 /* PROPS */, ["onClick", "label", "disable"])
+                      }, null, 8 /* PROPS */, ["onClick", "loading", "label", "disable"])
                     ]),
                     _: 1 /* STABLE */
                   })
@@ -644,7 +656,7 @@ return function render(_ctx, _cache) {
                         flat: "",
                         color: "grey"
                       }, {
-                        default: _withCtx(() => [...(_cache[9] || (_cache[9] = [
+                        default: _withCtx(() => [...(_cache[10] || (_cache[10] = [
                           _createTextVNode("Cancel", -1 /* CACHED */)
                         ]))]),
                         _: 1 /* STABLE */
@@ -660,7 +672,7 @@ return function render(_ctx, _cache) {
                             onClick: _ctx.submitManagerData,
                             disable: !_ctx.managerDialog.data.name
                           }, {
-                            default: _withCtx(() => [...(_cache[10] || (_cache[10] = [
+                            default: _withCtx(() => [...(_cache[11] || (_cache[11] = [
                               _createTextVNode("Update Manager", -1 /* CACHED */)
                             ]))]),
                             _: 1 /* STABLE */
@@ -673,7 +685,7 @@ return function render(_ctx, _cache) {
                             type: "button",
                             onClick: _ctx.submitManagerData
                           }, {
-                            default: _withCtx(() => [...(_cache[11] || (_cache[11] = [
+                            default: _withCtx(() => [...(_cache[12] || (_cache[12] = [
                               _createTextVNode("Create Manager", -1 /* CACHED */)
                             ]))]),
                             _: 1 /* STABLE */
@@ -1080,7 +1092,7 @@ return function render(_ctx, _cache) {
                                       prepend: _withCtx(() => [
                                         _createVNode(_component_q_icon, { name: "sell" })
                                       ]),
-                                      hint: _withCtx(() => [...(_cache[12] || (_cache[12] = [
+                                      hint: _withCtx(() => [...(_cache[13] || (_cache[13] = [
                                         _createTextVNode(" Select which tags this manager can access ", -1 /* CACHED */)
                                       ]))]),
                                       _: 1 /* STABLE */
@@ -1097,7 +1109,7 @@ return function render(_ctx, _cache) {
                                       }, {
                                         default: _withCtx(() => [
                                           _createVNode(_component_q_tooltip, { class: "bg-white text-primary" }, {
-                                            default: _withCtx(() => [...(_cache[13] || (_cache[13] = [
+                                            default: _withCtx(() => [...(_cache[14] || (_cache[14] = [
                                               _createTextVNode("Edit", -1 /* CACHED */)
                                             ]))]),
                                             _: 1 /* STABLE */
@@ -1115,7 +1127,7 @@ return function render(_ctx, _cache) {
                                       }, {
                                         default: _withCtx(() => [
                                           _createVNode(_component_q_tooltip, { class: "bg-white text-primary" }, {
-                                            default: _withCtx(() => [...(_cache[14] || (_cache[14] = [
+                                            default: _withCtx(() => [...(_cache[15] || (_cache[15] = [
                                               _createTextVNode("Delete", -1 /* CACHED */)
                                             ]))]),
                                             _: 1 /* STABLE */
@@ -1361,7 +1373,7 @@ return function render(_ctx, _cache) {
                       _createElementVNode("div", _hoisted_52, [
                         (_ctx.inventory)
                           ? (_openBlock(), _createElementBlock("span", _hoisted_53, [
-                              _cache[15] || (_cache[15] = _createTextVNode(" ID: ", -1 /* CACHED */)),
+                              _cache[16] || (_cache[16] = _createTextVNode(" ID: ", -1 /* CACHED */)),
                               _createElementVNode("span", {
                                 class: "text-weight-bold",
                                 textContent: _toDisplayString(_ctx.inventory.id)
@@ -1373,7 +1385,7 @@ return function render(_ctx, _cache) {
                           : _createCommentVNode("v-if", true),
                         (_ctx.inventory)
                           ? (_openBlock(), _createElementBlock("span", _hoisted_56, [
-                              _cache[16] || (_cache[16] = _createTextVNode(" Currency: ", -1 /* CACHED */)),
+                              _cache[17] || (_cache[17] = _createTextVNode(" Currency: ", -1 /* CACHED */)),
                               _createElementVNode("span", {
                                 class: "text-weight-bold",
                                 textContent: _toDisplayString(_ctx.inventory.currency)
@@ -1399,7 +1411,7 @@ return function render(_ctx, _cache) {
               default: _withCtx(() => [
                 _createVNode(_component_q_card_section, { class: "row items-center" }, {
                   default: _withCtx(() => [
-                    _cache[17] || (_cache[17] = _createElementVNode("div", { class: "col" }, [
+                    _cache[18] || (_cache[18] = _createElementVNode("div", { class: "col" }, [
                       _createElementVNode("div", { class: "text-h6" }, "Import / Export Items"),
                       _createElementVNode("div", { class: "text-subtitle2" }, " Export your items as JSON or import them into this inventory. ")
                     ], -1 /* CACHED */)),
@@ -2465,6 +2477,40 @@ return function render(_ctx, _cache) {
   ]))
 }
 })()
+// A thumbnail is display-only. Always retain the original value for saving.
+async function imagePreview(value) {
+  if (typeof value !== 'string') return null
+  if (/^data:image\/(png|jpeg|webp);base64,/.test(value)) return value
+  if (!/^[0-9a-f]{32}$/.test(value)) return null
+  try {
+    let blob = await bridge.request({action: 'assets.get_thumbnail', assetId: value})
+    if (!blob.size) {
+      blob = await bridge.request({action: 'assets.get_data', assetId: value})
+    }
+    if (!blob.size || !['image/png', 'image/jpeg', 'image/webp'].includes(blob.type)) return null
+    return await fileToBase64(blob)
+  } catch {
+    // Removed images and private assets outside this account stay hidden.
+    return null
+  }
+}
+
+function galleryPhoto(assetId) {
+  const photo = Vue.reactive({assetId, preview: null, file: null, isNew: false})
+  imagePreview(assetId).then(src => { photo.preview = src })
+  return photo
+}
+
+async function savePhoto(photo, isPublic) {
+  if (photo.assetId) return photo.assetId
+  if (!photo.file) return photo.preview
+  const result = await bridge.request({action: 'assets.upload', file: photo.file, isPublic})
+  if (!/^[0-9a-f]{32}$/.test(result?.id)) throw new Error('Invalid asset ID')
+  // An item save can fail independently of its upload. Reuse it on retry.
+  photo.assetId = result.id
+  photo.file = null
+  return result.id
+}
 function toCsv(arr, separator = ',') {
   return arr && arr.length ? arr.join(separator) : null
 }
@@ -2496,23 +2542,12 @@ function mapItems(obj) {
 }
 
 function fileToBase64(file) {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader()
+    reader.onerror = () => reject(new Error("Cannot read image"))
     reader.onload = () => resolve(reader.result)
     reader.readAsDataURL(file)
   })
-}
-
-function base64ToFile(base64String, filename) {
-  const arr = base64String.split(',')
-  const mime = arr[0].match(/:(.*?);/)[1]
-  const bstr = atob(arr[1])
-  let n = bstr.length
-  const u8arr = new Uint8Array(n)
-  while (n--) {
-    u8arr[n] = bstr.charCodeAt(n)
-  }
-  return new File([u8arr], filename, {type: mime})
 }
 
 function isBase64String(str) {
@@ -2582,6 +2617,8 @@ data() {
       itemGrid: true,
       itemDialog: {
         show: false,
+        saving: false,
+        publish: false,
         data: {},
         gallery: [],
         currency: null
@@ -3031,23 +3068,14 @@ data() {
       if (id) {
         const item = this.items.find(it => it.id === id)
         this.itemDialog.data = {...item}
-        this.itemDialog.gallery = item.images.map(id => {
-          return {
-            assetId: id,
-            preview:
-              isBase64String(id) || isURLimg(id)
-                ? id
-                : '',
-            file: null,
-            isNew: false
-          }
-        })
+        this.itemDialog.gallery = item.images.map(galleryPhoto)
         return
       }
       this.itemDialog.data = {}
     },
     closeItemDialog() {
       this.itemDialog.show = false
+      this.itemDialog.publish = false
       this.itemDialog.data = {}
       this.itemDialog.gallery.forEach(p => {
         // cleanup object URLs
@@ -3055,75 +3083,35 @@ data() {
       })
       this.itemDialog.gallery = []
     },
-    submitItemData() {
-      const data = this.itemDialog.data
-      data.tags = toCsv(data.tags)
-      data.omit_tags = toCsv(data.omit_tags)
-      if (data.id) {
-        this.updateItem(data)
-      } else {
-        this.addItem()
-      }
-    },
-    async uploadPhoto(photoFile) { return fileToBase64(photoFile) },
-    async addItem() {
-      this.itemDialog.data.inventory_id = this.inventory.id
+    async submitItemData() {
+      const dialog = this.itemDialog
+      if (dialog.saving) return
+      dialog.saving = true
       try {
-        const assetIds = await Promise.all(
-          this.itemDialog.gallery.map(p =>
-            p.file ? this.uploadPhoto(p.file) : p.preview
-          )
-        )
-        if (assetIds.includes(null)) {
-          LNbits.utils.notifyError('One or more photo uploads failed')
-          return
+        const data = {...dialog.data}
+        data.tags = toCsv(data.tags)
+        data.omit_tags = toCsv(data.omit_tags)
+        if (!data.id) data.inventory_id = this.inventory.id
+        const ids = []
+        const publish = dialog.publish
+        for (const photo of [...dialog.gallery]) {
+          ids.push(await savePhoto(photo, publish))
         }
-        this.itemDialog.data.images = toCsv(assetIds,'|||')
-        const {data} = await LNbits.api.request(
-          'POST',
-          `/items`,
-          null,
-          this.itemDialog.data
-        )
-        this.items = [...this.items, mapItems(data)]
-        this.itemDialog.show = false
-        this.itemDialog.data = {}
-      } catch (error) {
-
-        LNbits.utils.notifyError(error)
-      }
-    },
-    async updateItem(data) {
-      const assetIds = await Promise.all(
-        this.itemDialog.gallery.map(p => {
-          if (p.file) return this.uploadPhoto(p.file)
-          if (p.assetId && isBase64String(p.assetId)) {
-            return this.uploadPhoto(base64ToFile(p.assetId))
-          }
-          return p.assetId || p.preview
-        })
-      )
-      if (assetIds.includes(null)) {
-        LNbits.utils.notifyError('One or more photo uploads failed')
-        return
-      }
-      data.images = toCsv(assetIds,'|||')
-
-      try {
-        const {data: updatedItem} = await LNbits.api.request(
-          'PUT',
-          `/items/${data.id}`,
+        data.images = toCsv(ids, '|||')
+        const {data: saved} = await LNbits.api.request(
+          data.id ? 'PUT' : 'POST',
+          data.id ? `/items/${data.id}` : '/items',
           null,
           data
         )
-        this.items = this.items.map(item =>
-          item.id === updatedItem.id ? mapItems(updatedItem) : item
-        )
+        this.items = data.id
+          ? this.items.map(item => item.id === saved.id ? mapItems(saved) : item)
+          : [...this.items, mapItems(saved)]
+        this.closeItemDialog()
       } catch (error) {
-
         LNbits.utils.notifyError(error)
       } finally {
-        this.closeItemDialog()
+        dialog.saving = false
       }
     },
     async deleteItem(id) {
@@ -3619,14 +3607,7 @@ data() {
                 ? [...item.omit_tags]
                 : defaultOmitTags
           }
-          this.itemDialog.gallery = item.images.map(img => {
-            return {
-              assetId: null,
-              preview: img,
-              file: null,
-              isNew: false
-            }
-          })
+          this.itemDialog.gallery = item.images.map(galleryPhoto)
           return
         }
         this.itemDialog.data = {
@@ -3658,7 +3639,7 @@ data() {
         this.itemDialog.data.inventory_id = this.inventory.id
         const newPhotos = await Promise.all(
           this.itemDialog.gallery.map(p =>
-            p.file ? fileToBase64(p.file) : p.preview
+            p.file ? fileToBase64(p.file) : p.assetId || p.preview
           )
         )
 
@@ -3691,7 +3672,7 @@ data() {
       async updateItem(data) {
         const finalImages = await Promise.all(
           this.itemDialog.gallery.map(p =>
-            p.file ? fileToBase64(p.file) : p.preview
+            p.file ? fileToBase64(p.file) : p.assetId || p.preview
           )
         )
 
@@ -3948,7 +3929,7 @@ app.component('item-card', {
     }
   },
   data() {
-    return {}
+    return {itemImgUrl: null}
   },
   computed: {
     chipColor() {
@@ -3974,12 +3955,18 @@ app.component('item-card', {
         return 'Low Stock'
       return 'In Stock'
     },
-    itemImgUrl() {
-      if (!this.item.images || !this.item.images.length) return null
-      if (isURLimg(this.item.images[0])) return null
-      return isBase64String(this.item.images[0])
-        ? this.item.images[0]
-        : null
+    firstImage() {
+      return this.item.images?.[0]
+    }
+  },
+  watch: {
+    firstImage: {
+      immediate: true,
+      async handler(value) {
+        this.itemImgUrl = null
+        const preview = await imagePreview(value)
+        if (value === this.firstImage) this.itemImgUrl = preview
+      }
     }
   },
   methods: {},

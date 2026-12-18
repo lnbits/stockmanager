@@ -2,16 +2,19 @@
 
 Rust WASM migration of [LNbits Inventory](https://github.com/lnbits/inventory/tree/06c64bd062d68da010fee9196ea62e04ef196eed). The original MIT templates, gallery, styles and icon are adapted for the LNbits sandbox.
 
-**Unreleased development version.** Use a fresh test installation of [LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). Released 1.7.1 shares the manifest version but lacks the required transaction API. Stock Manager has no registry release. It creates a private schema and leaves Python Inventory data untouched.
+**Unreleased development version.** Use a fresh test installation of [LNbits dev 8cb59c1d92a57280687e5729b7a15babe443eef2](https://github.com/lnbits/lnbits/tree/8cb59c1d92a57280687e5729b7a15babe443eef2). This build requires atomic storage and the LNbits Assets bridge. Stock Manager has no registry release. It creates a private schema and leaves Python Inventory data untouched.
 
 ## Missing features
 
-- **LNbits Assets uploads and thumbnails.** The sandbox blocks the original upload and thumbnail routes. The gallery can resize local PNG, JPEG or WebP files and store JPEG data with each item. The combined image field is limited to 350,000 bytes per item. Imported asset IDs and remote URLs survive export but have no preview.
 - **Existing merchant integrations.** [TPoS](https://github.com/lnbits/tpos/blob/80e0290fc3939d936674ded918407c5feb056727/services_inventory.py) and [Webshop](https://github.com/lnbits/webshop/blob/c42cf5c0529d457682be32b999f8f1a1ef9434ea/services.py) call Python Inventory and omit a stable order ID. Clients must use the [Stock Manager API](#integration) and send an `idempotency_key` for each adjustment. Tests confirmed that two concurrent requests for the same sale decrement stock once.
 - **Direct JSON download.** Choose **Settings → Export Items (JSON)**, confirm **Open New Tab** and use **Save As** in the authenticated tab. The saved JSON works with **Import Items**. Direct downloads through the bridge are limited to CSV.
 
 ![Owner inventory](docs/inventory.png)
 <img src="docs/manager.png" alt="Manager view" width="290">
+
+## Product photos
+
+Approve the Assets permission for owner uploads. New uploads are private unless you explicitly make them public. Public photos are visible to managers and anyone with the link. Manage unused uploads and visibility in Account → Assets. Deleting an item leaves its photos there. Existing inline images and URLs remain in exports. Managers can still add inline photos without access to the owner's private Assets.
 
 ## Setup
 

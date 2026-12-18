@@ -11,5 +11,5 @@ for (const name of ['admin', 'public', 'card', 'gallery']) {
   })
   source += 'const ' + name + 'View = (()=>{\n' + code + '\n})()\n'
 }
-source += read('dev/app.js')
+source += read('dev/assets.js') + read('dev/app.js')
 writeFileSync('static/app.js', source.replace(/[ \t]+$/gm, ''))

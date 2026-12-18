@@ -4,8 +4,8 @@
   "short_description": "Manage inventory, delegated stock adjustments and inventory history.",
   "tile": "/ext-assets/stockmanager/assets/icon.png",
   "version": "0.1.0",
-  "min_lnbits_version": "1.7.1",
-  "warning": "Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. Released 1.7.1 lacks atomic extension storage.",
+  "min_lnbits_version": "1.8.0-rc1",
+  "warning": "Requires LNbits with atomic storage and the Assets bridge. Publishing photos is opt-in.",
   "extension_type": "wasm",
   "contributors": [
     {
@@ -441,6 +441,10 @@
     }
   ],
   "permissions": [
+    {
+      "id": "assets",
+      "description": "Upload product photos to LNbits Assets and display available thumbnails. Public sharing is opt-in."
+    },
     {
       "id": "ext.storage.read",
       "description": "Read owner inventories and validate delegated manager access."

@@ -29,23 +29,12 @@ function mapItems(obj) {
 }
 
 function fileToBase64(file) {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader()
+    reader.onerror = () => reject(new Error("Cannot read image"))
     reader.onload = () => resolve(reader.result)
     reader.readAsDataURL(file)
   })
-}
-
-function base64ToFile(base64String, filename) {
-  const arr = base64String.split(',')
-  const mime = arr[0].match(/:(.*?);/)[1]
-  const bstr = atob(arr[1])
-  let n = bstr.length
-  const u8arr = new Uint8Array(n)
-  while (n--) {
-    u8arr[n] = bstr.charCodeAt(n)
-  }
-  return new File([u8arr], filename, {type: mime})
 }
 
 function isBase64String(str) {
@@ -115,6 +104,8 @@ data() {
       itemGrid: true,
       itemDialog: {
         show: false,
+        saving: false,
+        publish: false,
         data: {},
         gallery: [],
         currency: null
@@ -564,23 +555,14 @@ data() {
       if (id) {
         const item = this.items.find(it => it.id === id)
         this.itemDialog.data = {...item}
-        this.itemDialog.gallery = item.images.map(id => {
-          return {
-            assetId: id,
-            preview:
-              isBase64String(id) || isURLimg(id)
-                ? id
-                : '',
-            file: null,
-            isNew: false
-          }
-        })
+        this.itemDialog.gallery = item.images.map(galleryPhoto)
         return
       }
       this.itemDialog.data = {}
     },
     closeItemDialog() {
       this.itemDialog.show = false
+      this.itemDialog.publish = false
       this.itemDialog.data = {}
       this.itemDialog.gallery.forEach(p => {
         // cleanup object URLs
@@ -588,75 +570,35 @@ data() {
       })
       this.itemDialog.gallery = []
     },
-    submitItemData() {
-      const data = this.itemDialog.data
-      data.tags = toCsv(data.tags)
-      data.omit_tags = toCsv(data.omit_tags)
-      if (data.id) {
-        this.updateItem(data)
-      } else {
-        this.addItem()
-      }
-    },
-    async uploadPhoto(photoFile) { return fileToBase64(photoFile) },
-    async addItem() {
-      this.itemDialog.data.inventory_id = this.inventory.id
+    async submitItemData() {
+      const dialog = this.itemDialog
+      if (dialog.saving) return
+      dialog.saving = true
       try {
-        const assetIds = await Promise.all(
-          this.itemDialog.gallery.map(p =>
-            p.file ? this.uploadPhoto(p.file) : p.preview
-          )
-        )
-        if (assetIds.includes(null)) {
-          LNbits.utils.notifyError('One or more photo uploads failed')
-          return
+        const data = {...dialog.data}
+        data.tags = toCsv(data.tags)
+        data.omit_tags = toCsv(data.omit_tags)
+        if (!data.id) data.inventory_id = this.inventory.id
+        const ids = []
+        const publish = dialog.publish
+        for (const photo of [...dialog.gallery]) {
+          ids.push(await savePhoto(photo, publish))
         }
-        this.itemDialog.data.images = toCsv(assetIds,'|||')
-        const {data} = await LNbits.api.request(
-          'POST',
-          `/items`,
-          null,
-          this.itemDialog.data
-        )
-        this.items = [...this.items, mapItems(data)]
-        this.itemDialog.show = false
-        this.itemDialog.data = {}
-      } catch (error) {
-
-        LNbits.utils.notifyError(error)
-      }
-    },
-    async updateItem(data) {
-      const assetIds = await Promise.all(
-        this.itemDialog.gallery.map(p => {
-          if (p.file) return this.uploadPhoto(p.file)
-          if (p.assetId && isBase64String(p.assetId)) {
-            return this.uploadPhoto(base64ToFile(p.assetId))
-          }
-          return p.assetId || p.preview
-        })
-      )
-      if (assetIds.includes(null)) {
-        LNbits.utils.notifyError('One or more photo uploads failed')
-        return
-      }
-      data.images = toCsv(assetIds,'|||')
-
-      try {
-        const {data: updatedItem} = await LNbits.api.request(
-          'PUT',
-          `/items/${data.id}`,
+        data.images = toCsv(ids, '|||')
+        const {data: saved} = await LNbits.api.request(
+          data.id ? 'PUT' : 'POST',
+          data.id ? `/items/${data.id}` : '/items',
           null,
           data
         )
-        this.items = this.items.map(item =>
-          item.id === updatedItem.id ? mapItems(updatedItem) : item
-        )
+        this.items = data.id
+          ? this.items.map(item => item.id === saved.id ? mapItems(saved) : item)
+          : [...this.items, mapItems(saved)]
+        this.closeItemDialog()
       } catch (error) {
-
         LNbits.utils.notifyError(error)
       } finally {
-        this.closeItemDialog()
+        dialog.saving = false
       }
     },
     async deleteItem(id) {
@@ -1152,14 +1094,7 @@ data() {
                 ? [...item.omit_tags]
                 : defaultOmitTags
           }
-          this.itemDialog.gallery = item.images.map(img => {
-            return {
-              assetId: null,
-              preview: img,
-              file: null,
-              isNew: false
-            }
-          })
+          this.itemDialog.gallery = item.images.map(galleryPhoto)
           return
         }
         this.itemDialog.data = {
@@ -1191,7 +1126,7 @@ data() {
         this.itemDialog.data.inventory_id = this.inventory.id
         const newPhotos = await Promise.all(
           this.itemDialog.gallery.map(p =>
-            p.file ? fileToBase64(p.file) : p.preview
+            p.file ? fileToBase64(p.file) : p.assetId || p.preview
           )
         )
 
@@ -1224,7 +1159,7 @@ data() {
       async updateItem(data) {
         const finalImages = await Promise.all(
           this.itemDialog.gallery.map(p =>
-            p.file ? fileToBase64(p.file) : p.preview
+            p.file ? fileToBase64(p.file) : p.assetId || p.preview
           )
         )
 
@@ -1481,7 +1416,7 @@ app.component('item-card', {
     }
   },
   data() {
-    return {}
+    return {itemImgUrl: null}
   },
   computed: {
     chipColor() {
@@ -1507,12 +1442,18 @@ app.component('item-card', {
         return 'Low Stock'
       return 'In Stock'
     },
-    itemImgUrl() {
-      if (!this.item.images || !this.item.images.length) return null
-      if (isURLimg(this.item.images[0])) return null
-      return isBase64String(this.item.images[0])
-        ? this.item.images[0]
-        : null
+    firstImage() {
+      return this.item.images?.[0]
+    }
+  },
+  watch: {
+    firstImage: {
+      immediate: true,
+      async handler(value) {
+        this.itemImgUrl = null
+        const preview = await imagePreview(value)
+        if (value === this.firstImage) this.itemImgUrl = preview
+      }
     }
   },
   methods: {},

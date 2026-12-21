@@ -1,4 +1,4 @@
-# Stock Manager 0.1.0 (unreleased draft)
+# Stock Manager 0.1.0 development prerelease
 
 Rust WASM migration of [lnbits/inventory](https://github.com/lnbits/inventory/tree/06c64bd062d68da010fee9196ea62e04ef196eed). Manage inventory, delegated stock adjustments and inventory history.
 
